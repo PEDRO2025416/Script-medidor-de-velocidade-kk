@@ -1,0 +1,83 @@
+-- Script de velocidade para Delta Executor
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+
+local player = Players.LocalPlayer
+local guiEnabled = true
+local toggleKey = Enum.KeyCode.RightShift -- tecla para ligar/desligar
+
+-- Cria GUI
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "SpeedDisplay"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = player:WaitForChild("PlayerGui")
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 220, 0, 56)
+frame.Position = UDim2.new(0.01, 0, 0.01, 0)
+frame.BackgroundTransparency = 0.25
+frame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+frame.BorderSizePixel = 0
+frame.Parent = screenGui
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, -8, 0, 20)
+title.Position = UDim2.new(0, 4, 0, 4)
+title.BackgroundTransparency = 1
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.Text = "Velocidade"
+title.Font = Enum.Font.SourceSansBold
+title.TextSize = 18
+title.TextColor3 = Color3.new(1, 1, 1)
+title.Parent = frame
+
+local label = Instance.new("TextLabel")
+label.Size = UDim2.new(1, -8, 0, 28)
+label.Position = UDim2.new(0, 4, 0, 24)
+label.BackgroundTransparency = 1
+label.TextXAlignment = Enum.TextXAlignment.Left
+label.Text = "Carregando..."
+label.Font = Enum.Font.SourceSans
+label.TextSize = 16
+label.TextColor3 = Color3.new(1, 1, 1)
+label.Parent = frame
+
+-- Função para pegar partes do personagem
+local function getCharacterParts()
+    local char = player.Character
+    if not char then return nil end
+    local humanoid = char:FindFirstChildOfClass("Humanoid")
+    local hrp = char:FindFirstChild("HumanoidRootPart") or char:FindFirstChild("Torso") or char:FindFirstChild("UpperTorso")
+    return humanoid, hrp
+end
+
+-- Atualiza GUI
+RunService.Heartbeat:Connect(function()
+    if not guiEnabled then
+        screenGui.Enabled = false
+        return
+    end
+    screenGui.Enabled = true
+
+    local humanoid, hrp = getCharacterParts()
+    if not humanoid or not hrp then
+        label.Text = "Personagem não pronto"
+        return
+    end
+
+    local walkSpeed = humanoid.WalkSpeed or 0
+    local vel = hrp.Velocity
+    local horizontalVel = Vector3.new(vel.X, 0, vel.Z).Magnitude
+    local totalVel = vel.Magnitude
+
+    label.Text = string.format("WalkSpeed: %.1f\nVel horiz: %.1f  |  Vel total: %.1f", walkSpeed, horizontalVel, totalVel)
+end)
+
+-- Toggle com tecla
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+    if gameProcessed then return end
+    if input.KeyCode == toggleKey then
+        guiEnabled = not guiEnabled
+    end
+end)
